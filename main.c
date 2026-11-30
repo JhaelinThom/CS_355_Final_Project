@@ -18,6 +18,7 @@ typedef struct {  //Creating a profile that will add obstacles at the x and y ax
 Obstacle; 
 
 #define MAX_OBSTACLES 5 
+//Setting position of the obstacles on the x and y axis
 Obstacle obstacles[MAX_OBSTACLES] = {{30, 5}, {45, 5} , {60 ,5}, {80, 5}, {95, 5}}; 
 
 
@@ -138,8 +139,8 @@ while (1) {     // Main Menu
             mvprintw(2, 0, "STAR POWER ACTIVE!"); // Displays active star power
         }
         for (int i = 0; i < MAX_OBSTACLES; i++) {   //Making a loop so the obstacles display on the screen 
-            if (obstacles[i].x < maxX && obstacles[i].y < maxY) { 
-                mvprintw(obstacles[i].y, obstacles[i].x, "#");
+            if (obstacles[i].x < maxX && obstacles[i].y < maxY) { //If outside of boundary, it won't display. Otherwise, it will
+                mvprintw(obstacles[i].y, obstacles[i].x, "#"); //Hashtag will be used to show obstacles. But star power will override them. 
             }
         }
 
