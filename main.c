@@ -17,9 +17,9 @@ typedef struct {  //Creating a profile that will add obstacles at the x and y ax
 }
 Obstacle; 
 
-#define MAX_OBSTACLES 5 
+#define MAX_OBSTACLES 7
 //Setting position of the obstacles on the x and y axis
-Obstacle obstacles[MAX_OBSTACLES] = {{30, 5}, {45, 5} , {60 ,5}, {80, 5}, {95, 5}}; 
+Obstacle obstacles[MAX_OBSTACLES] = {{30, 5}, {31, 5} ,  {45, 5} , {60 ,5}, {80, 5}, {82,5}, {95, 5}}; 
 
 
 // Function: Gets current time in milliseconds.
