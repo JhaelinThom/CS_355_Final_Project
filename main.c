@@ -10,6 +10,17 @@
 #include <stdlib.h>
 #include <stdbool.h>
 #include <time.h>
+
+typedef struct {  //Creating a profile that will add obstacles at the x and y axis 
+    int x; 
+    int y; 
+}
+Obstacle; 
+
+#define MAX_OBSTACLES 5 
+Obstacle obstacles[MAX_OBSTACLES] = {{30, 5}, {45, 5} , {60 ,5}, {80, 5}, {95, 5}}; 
+
+
 // Function: Gets current time in milliseconds.
 long long getTimeMs() {
     struct timespec ts; // Stores current time
@@ -126,6 +137,12 @@ while (1) {     // Main Menu
         if (starPower) {
             mvprintw(2, 0, "STAR POWER ACTIVE!"); // Displays active star power
         }
+        for (int i = 0; i < MAX_OBSTACLES; i++) {   //Making a loop so the obstacles display on the screen 
+            if (obstacles[i].x < maxX && obstacles[i].y < maxY) { 
+                mvprintw(obstacles[i].y, obstacles[i].x, "#");
+            }
+        }
+
         mvprintw(luigiY, luigiX, "L");    // Displays Luigi at his current horizontal position
         refresh();    // Updates screen display
         key = getch();  // Reads keyboard input
@@ -137,6 +154,16 @@ while (1) {     // Main Menu
         if (key == 'd' || key == 'D') {
             if (luigiX < maxX - 1) {    // Makes sure boundary was not crossed
                 luigiX++;    // Moves Luigi one position to the right
+            }
+        }
+
+        for (int i = 0; i < MAX_OBSTACLES; i++) { 
+            if(luigiX == obstacles[i].x && luigiY == obstacles[i].y) { 
+                if (!starPower) { 
+                    luigiX = 10; 
+                    luigiY = groundY; 
+                    jumping = false; 
+                }
             }
         }
         if (key == ' ' && jumping == false) {
