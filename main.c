@@ -17,10 +17,25 @@ typedef struct {  //Creating a profile that will add obstacles at the x and y ax
 }
 Obstacle; 
 
+typedef struct { 
+    int x; 
+    int y; 
+    int dir; 
+    bool alive; 
+    long long lastMove; 
+    int minX, maxX; 
+} Monster; 
+
+
 #define MAX_OBSTACLES 7
 //Setting position of the obstacles on the x and y axis
 Obstacle obstacles[MAX_OBSTACLES] = {{30, 5}, {31, 5} ,  {45, 5} , {60 ,5}, {80, 5}, {82,5}, {95, 5}}; 
 
+#define MAX_MONSTERS 3 
+Monster monsters[MAX_MONSTERS] = 
+{{20, 5, 1, true, 0, 12, 28},
+{50, 5, -1, true, 0, 46, 58},
+{70, 5, 1, true, 0, 67, 75}};
 
 // Function: Gets current time in milliseconds.
 long long getTimeMs() {
@@ -64,13 +79,14 @@ int main() {
     bool jumping = false;   // Tracks wether Luigi is jumping
     long long jumpStart = 0;  // Stores when Luigi began jumping
     long long currentTime;  // Stores current time
+    long long hitUntil = 0; // Stores when Luigi can be hit again
 
     srand(time(NULL)); // Seeds the random number generator
 
     initscr();        // Initializes the ncurses screen
     noecho();        // Prevents typed keys from appearing on the screen
     keypad(stdscr, TRUE); // Enables special keyboard keys such as arrow keys
-    timeout(10000);    // Waits up to 10 seconds for keyboard input
+    //timeout(5000);    // Waits 5 seconds for user input before returning ERR
 
 while (1) {     // Main Menu
     clear();    // Clears the screen
@@ -106,10 +122,18 @@ while (1) {     // Main Menu
         boxOpened = false;
         starPower = false;
         starStart = 0;
+        hitUntil = 0;
+
+        for (int i = 0; i < MAX_MONSTERS; i++) { 
+            monsters[i].alive = true; 
+            monsters[i].x = (monsters[i].minX + monsters[i].maxX) / 2; 
+        }
         printw("ITS a ME MAR- You mean Luigi.\n" "(PRESS ANY KEY TO CONTINUE)"); 
         printw("Coins Held: %d\n", coins); // Displays the saved coin total
         refresh();
         getch();
+
+
 
     while (1) {
 
@@ -122,7 +146,17 @@ while (1) {     // Main Menu
         if (starPower && currentTime - starStart >= 5000) {
             starPower = false; // Ends star power after five seconds
         }
-
+        for (int i = 0; i < MAX_MONSTERS; i++) { 
+            if (!monsters[i].alive) continue; 
+            if (currentTime - monsters[i].lastMove >= 400) { 
+                monsters[i].x += monsters[i].dir; 
+                monsters[i].lastMove = currentTime;
+                if (monsters[i].x <= monsters[i].minX || monsters[i].x >= monsters[i].maxX) { 
+                    monsters[i].dir = -monsters[i].dir;
+                }
+            }
+        }
+       
         clear();
         getmaxyx(stdscr, maxY, maxX); // Gets current terminal height and width
         mvprintw(0, 0, "A: Left | D: Right | SPACE: Jump | Q: Menu");    // Displays Movement Instructions
@@ -143,7 +177,11 @@ while (1) {     // Main Menu
                 mvprintw(obstacles[i].y, obstacles[i].x, "#"); //Hashtag will be used to show obstacles. But star power will override them. 
             }
         }
-
+         for (int i = 0; i< MAX_MONSTERS; i++) { 
+            if (monsters[i].alive && monsters[i].x < maxX && monsters[i].y < maxY) { 
+                 mvprintw(monsters[i].y, monsters[i].x, "M");
+            }
+        }
         mvprintw(luigiY, luigiX, "L");    // Displays Luigi at his current horizontal position
         refresh();    // Updates screen display
         key = getch();  // Reads keyboard input
@@ -167,6 +205,26 @@ while (1) {     // Main Menu
                 }
             }
         }
+
+    //Monster Collision Detection
+    for (int i = 0; i < MAX_MONSTERS; i++) {
+        if (!monsters[i].alive || luigiX != monsters[i].x) continue; 
+
+        if (starPower) { 
+            monsters[i].alive = false; 
+            coins +=5; 
+        } 
+        else if (luigiY < monsters[i].y) { 
+            monsters[i].alive = false; 
+            coins += 5; 
+        } else if (luigiY == monsters[i].y && currentTime >= hitUntil) { 
+            luigiX = 10; 
+            luigiY = groundY; 
+            jumping = false; 
+            hitUntil = currentTime + 1500; 
+        }
+    }
+
         if (key == ' ' && jumping == false) {
             jumping = true; // Starts Luigi's Jump
             jumpStart = getTimeMs();    // Records the time the jump began
@@ -190,6 +248,7 @@ while (1) {     // Main Menu
         break;    // Exits Game
                 }
             }
+            timeout(5000);   // Resets the timeout to 5 seconds for the main menu
         }
     }
           
@@ -197,3 +256,4 @@ while (1) {     // Main Menu
 
     return 0;
 }
+
