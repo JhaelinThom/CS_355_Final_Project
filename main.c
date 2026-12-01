@@ -26,18 +26,11 @@ typedef struct {  //Creating a profile that will add monsters
     int minX, maxX; // Stores the horizontal movement boundaries for the monster
 } Monster; 
 
-
 #define GROUND_Y 12 // Sets the ground position for the blocks 
 
-Obstacle obstacles[MAX_OBSTACLES] = {{30, GROUND_Y} , {31, GROUND_Y}, {45, GROUND_Y},
-    {60, GROUND_Y}, {80, GROUND_Y}, {82, GROUND_Y}, {95, GROUND_Y}};
-
-
-
-Monster monsters[MAX_MONSTERS] = {
 #define MAX_OBSTACLES 7
 //Setting position of the obstacles on the x and y axis
-Obstacle obstacles[MAX_OBSTACLES] = {{30, GROUND_Y}, {31, GROUND_Y} ,  {45, GROUND_Y} , {60 ,GROUNDS_Y}, {80, GROUND_Y}, {82,GROUND_Y}, {95, GROUND_Y}}; 
+Obstacle obstacles[MAX_OBSTACLES] = {{30, GROUND_Y}, {31, GROUND_Y} ,  {45, GROUND_Y} , {60 ,GROUND_Y}, {80, GROUND_Y}, {82,GROUND_Y}, {95, GROUND_Y}}; 
 
 #define MAX_MONSTERS 3 
 Monster monsters[MAX_MONSTERS] = 
@@ -50,13 +43,11 @@ Monster monsters[MAX_MONSTERS] =
 #define POLE_HEIGHT 8 
 int stairX = 105; 
 int poleX = 113; 
-int castleX = 118; 
-
 
 //Castle position and size 
 #define CASTLE_ROWS 6
 #define CASTLE_COLS 11
-int castleX = 100; 
+int castleX = 118; 
 const char *castle[CASTLE_ROWS] = {
 
     "# # # # # #",
@@ -91,17 +82,29 @@ void saveCoins(int coins) {
         fclose(file); // Closes the file
     }
 }
+//Determines the height of the stairs at a given x position.
+int luigiCurrentHeight(int x) { 
+    if (x >= stairX && x < stairX + STAIR_STEPS) { 
+        return x - stairX + 1; 
+    } 
+    return 0; 
+}
+int luigiCurrentRow(int x) { 
+    return GROUND_Y - luigiCurrentHeight(x);
+}
+
+
 // Main Function: Starts Game and Handles Movement
 int main() { 
 
     int luigiX = 10;    // Stores Horizontal position
     int luigiY = 5;      // Stores Vertical Position
-    int groundY = 5;    // Stores Ground Position
+    int groundY = GROUND_Y;    // Stores Ground Position
     int key;         // Stores Keyboard Input
     int menuChoice; // Stores the main menu selection
     int maxY, maxX;  // Stores Terminal height and width
-    int boxX = 20;   // Stores the reward box horizontal position
-    int boxY = 4;    // Stores the reward box vertical position
+    int boxX = GROUND_Y - 1;   // Stores the reward box horizontal position
+    int boxY = GROUND_Y - 1;    // Stores the reward box vertical position
     int coins = loadCoins();   // Loads the player's saved coin total
     bool boxOpened = false; // Tracks whether the reward box has been opened
     bool starPower = false; // Tracks whether Luigi received star power
@@ -167,8 +170,6 @@ while (1) {     // Main Menu
         refresh();
         getch();
 
-
-
     while (1) {
 
         currentTime = getTimeMs(); // Gets current real time
@@ -221,6 +222,19 @@ while (1) {     // Main Menu
                 mvprintw(groundY - (CASTLE_ROWS - 1) + r, castleX, "%s", castle[r]); //Draws the castle on the screen
             }
         }
+
+
+        //Draw the stairs and pole if they fit on the screen
+        for(int k = 0; k < STAIR_STEPS; k++) { 
+            for (int row = luigiCurrentRow(stairX + k) + 1; row <= GROUND_Y; row++) { 
+                mvaddch(row, stairX + k, '#'); 
+
+            }
+        }
+        for (int row = GROUND_Y - POLE_HEIGHT + 1; row <= GROUND_Y; row++) { 
+            mvaddch(row, poleX, '|'); 
+        }
+
         mvprintw(luigiY, luigiX, "L");    // Displays Luigi at his current horizontal position
         refresh();    // Updates screen display
         key = getch();  // Reads keyboard input
