@@ -27,25 +27,42 @@ typedef struct {  //Creating a profile that will add monsters
 } Monster; 
 
 
+#define GROUND_Y 12 // Sets the ground position for the blocks 
+
+Obstacle obstacles[MAX_OBSTACLES] = {{30, GROUND_Y} , {31, GROUND_Y}, {45, GROUND_Y},
+    {60, GROUND_Y}, {80, GROUND_Y}, {82, GROUND_Y}, {95, GROUND_Y}};
+
+
+
+Monster monsters[MAX_MONSTERS] = {
 #define MAX_OBSTACLES 7
 //Setting position of the obstacles on the x and y axis
-Obstacle obstacles[MAX_OBSTACLES] = {{30, 5}, {31, 5} ,  {45, 5} , {60 ,5}, {80, 5}, {82,5}, {95, 5}}; 
+Obstacle obstacles[MAX_OBSTACLES] = {{30, GROUND_Y}, {31, GROUND_Y} ,  {45, GROUND_Y} , {60 ,GROUNDS_Y}, {80, GROUND_Y}, {82,GROUND_Y}, {95, GROUND_Y}}; 
 
 #define MAX_MONSTERS 3 
 Monster monsters[MAX_MONSTERS] = 
-{{20, 5, 1, true, 0, 12, 28},
-{50, 5, -1, true, 0, 46, 58},
-{70, 5, 1, true, 0, 67, 75}};
+{{20, GROUND_Y, 1, true, 0, 12, 28},
+{50, GROUND_Y, -1, true, 0, 46, 58},
+{70, GROUND_Y, 1, true, 0, 67, 75}};
 
+//Setting the position of the stairs and pole. 
+#define STAIR_STEPS 4
+#define POLE_HEIGHT 8 
+int stairX = 105; 
+int poleX = 113; 
+int castleX = 118; 
+
+
+//Castle position and size 
 #define CASTLE_ROWS 6
 #define CASTLE_COLS 11
 int castleX = 100; 
 const char *castle[CASTLE_ROWS] = {
 
     "# # # # # #",
-    "############",
-    "############",
-    "############",
+    "###########",
+    "###########",
+    "###########",
     "####   ####",
     "####   ####"
 };
@@ -267,7 +284,7 @@ while (1) {     // Main Menu
             refresh(); // Updates the screen with the reward message
         }
 
-        if (luigiX >= castleX && luigiX <= castleX + 6 && luigiY == groundY)  { 
+        if (luigiX >= castleX && luigiX <= castleX + 8 && luigiY == groundY)  { 
             coins += 50; // Awards fifty gold coins for reaching the castle
             saveCoins(coins); // Saves the updated coin total
             clear(); 
