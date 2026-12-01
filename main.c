@@ -17,13 +17,13 @@ typedef struct {  //Creating a profile that will add obstacles at the x and y ax
 }
 Obstacle; 
 
-typedef struct { 
+typedef struct {  //Creating a profile that will add monsters
     int x; 
     int y; 
     int dir; 
-    bool alive; 
-    long long lastMove; 
-    int minX, maxX; 
+    bool alive; // Tracks whether the monster is alive
+    long long lastMove; // Stores the last time the monster moved
+    int minX, maxX; // Stores the horizontal movement boundaries for the monster
 } Monster; 
 
 
@@ -36,6 +36,19 @@ Monster monsters[MAX_MONSTERS] =
 {{20, 5, 1, true, 0, 12, 28},
 {50, 5, -1, true, 0, 46, 58},
 {70, 5, 1, true, 0, 67, 75}};
+
+#define CASTLE_ROWS 6
+#define CASTLE_COLS 11
+int castleX = 100; 
+const char *castle[CASTLE_ROWS] = {
+
+    "# # # # # #",
+    "############",
+    "############",
+    "############",
+    "####   ####",
+    "####   ####"
+};
 
 // Function: Gets current time in milliseconds.
 long long getTimeMs() {
@@ -65,7 +78,7 @@ void saveCoins(int coins) {
 int main() { 
 
     int luigiX = 10;    // Stores Horizontal position
-    int luigiY =5;      // Stores Vertical Position
+    int luigiY = 5;      // Stores Vertical Position
     int groundY = 5;    // Stores Ground Position
     int key;         // Stores Keyboard Input
     int menuChoice; // Stores the main menu selection
@@ -96,7 +109,7 @@ while (1) {     // Main Menu
     mvprintw(6, 10, "1. Play");    // Play option
     mvprintw(7, 10, "2. Coin Store");    // Coin Store option
     mvprintw(8, 10, "3. Quit");    // Quit option
-    mvprintw(10, 10, "Select an option:");    // Prompts user
+    mvprintw(10, 10, "Select an option: \n");    // Prompts user
 
     refresh();    // Updates screen
     menuChoice = getch();    // Gets menu selection
@@ -128,8 +141,12 @@ while (1) {     // Main Menu
             monsters[i].alive = true; 
             monsters[i].x = (monsters[i].minX + monsters[i].maxX) / 2; 
         }
-        printw("ITS a ME MAR- You mean Luigi.\n" "(PRESS ANY KEY TO CONTINUE)"); 
-        printw("Coins Held: %d\n", coins); // Displays the saved coin total
+        clear(); 
+        printw("ITS a ME MAR- You mean Luigi."); //Changing this since PRESS a key didn't display before 
+        printw("\n\n"); 
+        printw("Press any key to start the game!"); 
+        printw("\n\n"); // Displays a message before starting the game
+        printw("Coins Held: %d", coins); // Displays the saved coin total
         refresh();
         getch();
 
@@ -174,12 +191,17 @@ while (1) {     // Main Menu
         }
         for (int i = 0; i < MAX_OBSTACLES; i++) {   //Making a loop so the obstacles display on the screen 
             if (obstacles[i].x < maxX && obstacles[i].y < maxY) { //If outside of boundary, it won't display. Otherwise, it will
-                mvprintw(obstacles[i].y, obstacles[i].x, "#"); //Hashtag will be used to show obstacles. But star power will override them. 
+                mvprintw(obstacles[i].y, obstacles[i].x, "X"); //Hashtag will be used to show obstacles. But star power will override them. 
             }
         }
          for (int i = 0; i< MAX_MONSTERS; i++) { 
             if (monsters[i].alive && monsters[i].x < maxX && monsters[i].y < maxY) { 
                  mvprintw(monsters[i].y, monsters[i].x, "M");
+            }
+        }
+        if (castleX  + CASTLE_COLS <= maxX) { //Draw only if it fits on screen 
+            for (int r = 0; r < CASTLE_ROWS; r++) { //A loop to draw the castle on the screen. It will draw from the bottom up so that it is on the ground.
+                mvprintw(groundY - (CASTLE_ROWS - 1) + r, castleX, "%s", castle[r]); //Draws the castle on the screen
             }
         }
         mvprintw(luigiY, luigiX, "L");    // Displays Luigi at his current horizontal position
@@ -244,6 +266,18 @@ while (1) {     // Main Menu
             }
             refresh(); // Updates the screen with the reward message
         }
+
+        if (luigiX >= castleX && luigiX <= castleX + 6 && luigiY == groundY)  { 
+            coins += 50; // Awards fifty gold coins for reaching the castle
+            saveCoins(coins); // Saves the updated coin total
+            clear(); 
+            mvprintw(5, 10, "Congratulations! YOU REACHED THE CASTLE!"); 
+            mvprintw(7, 10, "You received 50 gold coins!");
+            mvprintw(9, 10, "Press any key to return to the main menu.");
+            refresh();
+            getch(); 
+            break; // Exits the game loop and returns to the main menu
+        }
         if (key == 'q' || key == 'Q') {
         break;    // Exits Game
                 }
@@ -251,6 +285,7 @@ while (1) {     // Main Menu
             timeout(5000);   // Resets the timeout to 5 seconds for the main menu
         }
     }
+
           
     endwin();
 
