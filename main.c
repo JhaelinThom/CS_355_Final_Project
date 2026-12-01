@@ -144,6 +144,7 @@ while (1) {     // Main Menu
         mvprintw(9, 10, "Press any key to return.");    // Return instructions
         refresh();    // Updates screen
         getch();    // Waits for user input
+        timeout(50); 
     }
     // Starts the game
     if (menuChoice == '1') {
@@ -173,9 +174,9 @@ while (1) {     // Main Menu
     while (1) {
 
         currentTime = getTimeMs(); // Gets current real time
-        if (jumping && currentTime - jumpStart >= 1000){
+        if (jumping && (currentTime - jumpStart >= 1000 || luigiY >= luigiCurrentRow(luigiX))) { // Checks if jump duration has ended or if Luigi has landed
             jumping = false;    // Ends Luigi's jump
-            luigiY = groundY;   // Returns Luigi to the ground
+            luigiY = luigiCurrentRow(luigiX);   // Returns Luigi to the ground
         }
         
         if (starPower && currentTime - starStart >= 5000) {
@@ -239,14 +240,17 @@ while (1) {     // Main Menu
         refresh();    // Updates screen display
         key = getch();  // Reads keyboard input
         if (key == 'a' || key == 'A'){
-            if (luigiX > 0) {    // Makes sure Luigi does not move past the left boundary
+            if (luigiX > 0 && luigiY <= luigiCurrentRow(luigiX - 1)) {  // Makes sure Luigi doesn't move out of bounds 
                 luigiX--;     // Moves Luigi one position to the left
             }
         }
         if (key == 'd' || key == 'D') {
-            if (luigiX < maxX - 1) {    // Makes sure boundary was not crossed
+            if (luigiX < maxX - 1 && luigiY <= luigiCurrentRow(luigiX + 1)) {    // Makes sure boundary was not crossed
                 luigiX++;    // Moves Luigi one position to the right
             }
+        }
+        if (!jumping) { 
+            luigiY = luigiCurrentRow(luigiX); // Updates Luigi's vertical position based on the stairs
         }
 
         for (int i = 0; i < MAX_OBSTACLES; i++) { 
@@ -281,7 +285,7 @@ while (1) {     // Main Menu
         if (key == ' ' && jumping == false) {
             jumping = true; // Starts Luigi's Jump
             jumpStart = getTimeMs();    // Records the time the jump began
-            luigiY = groundY - 1;   // Moves Luigi up 1 row
+            luigiY = luigiCurrentRow(luigiX) - 1;   // Moves Luigi up 1 row
         }
          if (boxOpened == false && jumping == true && luigiX == boxX && luigiY == boxY) {
             boxOpened = true; // Opens the reward box
