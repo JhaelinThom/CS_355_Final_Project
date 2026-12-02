@@ -1,14 +1,13 @@
 #include "game.h"
 
 Obstacle obstacles[MAX_OBSTACLES] = {
-    {30, GROUND_Y}, {31, GROUND_Y}, {45, GROUND_Y}, {60, GROUND_Y},
-    {80, GROUND_Y}, {82, GROUND_Y}, {95, GROUND_Y}
+    {30, GROUND_Y}, {31, GROUND_Y}, {45, GROUND_Y}, {60, GROUND_Y},    {80, GROUND_Y}, {82, GROUND_Y}, {95, GROUND_Y}
 };
 
 Monster monsters[MAX_MONSTERS] = {
-    {20, GROUND_Y,  1, true, 0, 12, 28},
-    {50, GROUND_Y, -1, true, 0, 46, 58},
-    {70, GROUND_Y,  1, true, 0, 67, 75}
+    {20, FLOOR_ROW,  1, true, 0, 12, 28},
+    {50, FLOOR_ROW, -1, true, 0, 46, 58},
+    {70, FLOOR_ROW,  1, true, 0, 67, 75}
 };
 
 int stairX = 100;
@@ -32,12 +31,23 @@ int luigiCurrentHeight(int x) {
 }
 
 int luigiCurrentRow(int x) {
-    return GROUND_Y - luigiCurrentHeight(x);
+    return FLOOR_ROW - luigiCurrentHeight(x);
 }
 
+
+bool isPit(int x) { 
+    for (int i = 0; i < MAX_OBSTACLES; i++) {
+        if (x == obstacles[i].x) {
+            return true;
+        }
+    }
+    return false;
+}
 void resetMonsters(void) {
     for (int i = 0; i < MAX_MONSTERS; i++) {
         monsters[i].alive = true;
+        monsters[i].y = FLOOR_ROW; 
+        monsters[i].lastMove = getTimeMs(); 
         monsters[i].x = (monsters[i].minX + monsters[i].maxX) / 2;
     }
 }
@@ -53,15 +63,6 @@ void updateMonsters(long long now) {
             }
         }
     }
-}
-
-bool hitObstacle(int luigiX, int luigiY) {
-    for (int i = 0; i < MAX_OBSTACLES; i++) {
-        if (luigiX == obstacles[i].x && luigiY == obstacles[i].y) {
-            return true;
-        }
-    }
-    return false;
 }
 
 // Kills monsters Luigi stomps or touches with star power (counted in *kills).

@@ -41,3 +41,13 @@ void showWinScreen(int poleTotal, int coins) {
     timeout(-1);   // wait for a real key press
     getch();
 }
+
+void showPitScreen(void) { 
+    clear(); 
+    mvprintw(5, 10, "You fell into a pit! Game Over.");
+    mvprintw(7, 10, "Press any key to return."); 
+    refresh(); 
+    timeout(-1); 
+    getch(); 
+    timeout(TICK_MS); 
+}

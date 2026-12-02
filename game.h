@@ -17,7 +17,9 @@ typedef struct {
     int minX, maxX;
 } Monster;
 
-#define GROUND_Y 12
+#define GROUND_Y 13
+#define FLOOR_ROW (GROUND_Y - 1)
+#define TICK_MS 50 
 #define MAX_OBSTACLES 7
 #define MAX_MONSTERS 3
 #define STAIR_STEPS 8
@@ -45,12 +47,12 @@ int luigiCurrentHeight(int x);
 int luigiCurrentRow(int x);
 void resetMonsters(void);
 void updateMonsters(long long now);
-bool hitObstacle(int luigiX, int luigiY);
+bool isPit(int x); 
 bool checkMonsters(int luigiX, int luigiY, bool starPower,
                    long long now, long long hitUntil, int *kills);
 
 // render.c
-void drawObstacles(int maxX, int maxY);
+void drawGround(int maxX, int maxY);
 void drawMonsters(int maxX, int maxY);
 void drawCastle(int maxX);
 void drawStairsAndPole(void);
@@ -60,5 +62,11 @@ void drawMainMenu(int coins);
 void showCoinStore(void);
 void showIntro(int coins);
 void showWinScreen(int poleTotal, int coins);
+void showPitScreen(void);
 
+void loadShop(bool *marioUnlocked, bool *marioSelected,
+              bool *permanentStarPurchased, bool *permanentStarEnabled);
+              
+void saveShop(bool marioUnlocked, bool marioSelected,
+              bool permanentStarPurchased, bool permanentStarEnabled);
 #endif
