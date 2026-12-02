@@ -1,0 +1,64 @@
+#ifndef GAME_H
+#define GAME_H
+
+#include <stdbool.h>
+
+typedef struct {
+    int x;
+    int y;
+} Obstacle;
+
+typedef struct {
+    int x;
+    int y;
+    int dir;
+    bool alive;
+    long long lastMove;
+    int minX, maxX;
+} Monster;
+
+#define GROUND_Y 12
+#define MAX_OBSTACLES 7
+#define MAX_MONSTERS 3
+#define STAIR_STEPS 8
+#define POLE_HEIGHT 10
+#define CASTLE_ROWS 6
+#define CASTLE_COLS 11
+
+enum { PLAYING, SLIDING, WALKING };
+
+// Level data (defined in level.c)
+extern Obstacle obstacles[MAX_OBSTACLES];
+extern Monster monsters[MAX_MONSTERS];
+extern int stairX, poleX, castleX;
+extern const char *castle[CASTLE_ROWS];
+
+// util.c
+long long getTimeMs(void);
+
+// storage.c
+int loadCoins(void);
+void saveCoins(int coins);
+
+// level.c
+int luigiCurrentHeight(int x);
+int luigiCurrentRow(int x);
+void resetMonsters(void);
+void updateMonsters(long long now);
+bool hitObstacle(int luigiX, int luigiY);
+bool checkMonsters(int luigiX, int luigiY, bool starPower,
+                   long long now, long long hitUntil, int *kills);
+
+// render.c
+void drawObstacles(int maxX, int maxY);
+void drawMonsters(int maxX, int maxY);
+void drawCastle(int maxX);
+void drawStairsAndPole(void);
+
+// menu.c
+void drawMainMenu(int coins);
+void showCoinStore(void);
+void showIntro(int coins);
+void showWinScreen(int poleTotal, int coins);
+
+#endif
