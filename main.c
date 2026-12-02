@@ -93,6 +93,8 @@ int luigiCurrentRow(int x) {
     return GROUND_Y - luigiCurrentHeight(x);
 }
 
+enum { PLAYING, SLIDING, WALKING }; // Possible states Luigi can be in. 
+//Playing is normal movement, sliding is when he is on the pole, and walking is when he is on the ground.
 
 // Main Function: Starts Game and Handles Movement
 int main() { 
@@ -113,6 +115,7 @@ int main() {
     long long jumpStart = 0;  // Stores when Luigi began jumping
     long long currentTime;  // Stores current time
     long long hitUntil = 0; // Stores when Luigi can be hit again
+    int phase = PLAYING; // Sets Luigi's initial state to playing
 
     srand(time(NULL)); // Seeds the random number generator
 
@@ -144,7 +147,6 @@ while (1) {     // Main Menu
         mvprintw(9, 10, "Press any key to return.");    // Return instructions
         refresh();    // Updates screen
         getch();    // Waits for user input
-        timeout(50); 
     }
     // Starts the game
     if (menuChoice == '1') {
@@ -157,6 +159,7 @@ while (1) {     // Main Menu
         starPower = false;
         starStart = 0;
         hitUntil = 0;
+        long long phaseTimer = 0; // Tracks time spent in the current phase
 
         for (int i = 0; i < MAX_MONSTERS; i++) { 
             monsters[i].alive = true; 
@@ -170,6 +173,8 @@ while (1) {     // Main Menu
         printw("Coins Held: %d", coins); // Displays the saved coin total
         refresh();
         getch();
+        timeout(50); //To ensure Luigi falls back down 
+
 
     while (1) {
 
@@ -239,6 +244,10 @@ while (1) {     // Main Menu
         mvprintw(luigiY, luigiX, "L");    // Displays Luigi at his current horizontal position
         refresh();    // Updates screen display
         key = getch();  // Reads keyboard input
+
+        if (phase != PLAYING) { 
+            key = ERR; //No input is allowed in these phases. 
+        }
         if (key == 'a' || key == 'A'){
             if (luigiX > 0 && luigiY <= luigiCurrentRow(luigiX - 1)) {  // Makes sure Luigi doesn't move out of bounds 
                 luigiX--;     // Moves Luigi one position to the left
@@ -249,7 +258,7 @@ while (1) {     // Main Menu
                 luigiX++;    // Moves Luigi one position to the right
             }
         }
-        if (!jumping) { 
+        if (phase == PLAYING && !jumping) { 
             luigiY = luigiCurrentRow(luigiX); // Updates Luigi's vertical position based on the stairs
         }
 
@@ -302,17 +311,55 @@ while (1) {     // Main Menu
             refresh(); // Updates the screen with the reward message
         }
 
-        if (luigiX >= castleX && luigiX <= castleX + 8 && luigiY == groundY)  { 
-            coins += 50; // Awards fifty gold coins for reaching the castle
-            saveCoins(coins); // Saves the updated coin total
-            clear(); 
-            mvprintw(5, 10, "Congratulations! YOU REACHED THE CASTLE!"); 
-            mvprintw(7, 10, "You received 50 gold coins!");
-            mvprintw(9, 10, "Press any key to return to the main menu.");
-            refresh();
-            getch(); 
-            break; // Exits the game loop and returns to the main menu
+        // Pole Bonus! 
+
+        if (phase == PLAYING && luigiX == poleX) { 
+            coins += (GROUND_Y - luigiY + 1) * 10; 
+            jumping = false; 
+            phase = SLIDING;
+            phaseTimer = currentTime; 
         }
+            if (phase == SLIDING) { 
+                if (currentTime - phaseTimer >= 200) { 
+                    phaseTimer = currentTime;
+                    if (luigiY < GROUND_Y) { 
+                        luigiY++; 
+                    } else { 
+                        phase = WALKING; 
+                    }
+                }
+            }
+else if (phase == WALKING) { 
+                if (currentTime - phaseTimer >= 100) { 
+                    phaseTimer = currentTime; 
+                    luigiX++; 
+                }
+                    if (luigiX >= castleX + 5) { 
+                        coins+= 50; 
+                        saveCoins(coins); 
+                        clear(); 
+                        mvprintw(5, 10, "Congratulations! YOU REACHED THE CASTLE!");
+                        mvprintw(7, 10, "Total coins: %d", coins);
+                        mvprintw(9, 10, "Press any key to return to the main menu.");
+                        refresh();
+                        timeout(-1); 
+                        getch(); 
+                        break; 
+                    }
+                }
+            
+
+        // if (luigiX >= castleX && luigiX <= castleX + 8 && luigiY == groundY)  { 
+        //     coins += 50; // Awards fifty gold coins for reaching the castle
+        //     saveCoins(coins); // Saves the updated coin total
+        //     clear(); 
+        //     mvprintw(5, 10, "Congratulations! YOU REACHED THE CASTLE!"); 
+        //     mvprintw(7, 10, "You received 50 gold coins!");
+        //     mvprintw(9, 10, "Press any key to return to the main menu.");
+        //     refresh();
+        //     getch(); 
+     //       break; // Exits the game loop and returns to the main menu
+       // }
         if (key == 'q' || key == 'Q') {
         break;    // Exits Game
                 }
@@ -320,10 +367,10 @@ while (1) {     // Main Menu
             timeout(5000);   // Resets the timeout to 5 seconds for the main menu
         }
     }
+    
 
           
     endwin();
 
     return 0;
 }
-
