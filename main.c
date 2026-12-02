@@ -39,15 +39,15 @@ Monster monsters[MAX_MONSTERS] =
 {70, GROUND_Y, 1, true, 0, 67, 75}};
 
 //Setting the position of the stairs and pole. 
-#define STAIR_STEPS 4
-#define POLE_HEIGHT 8 
-int stairX = 105; 
-int poleX = 113; 
+#define STAIR_STEPS 8
+#define POLE_HEIGHT 10 
+int stairX = 100; 
+int poleX = 115; 
 
 //Castle position and size 
 #define CASTLE_ROWS 6
 #define CASTLE_COLS 11
-int castleX = 118; 
+int castleX = 120; 
 const char *castle[CASTLE_ROWS] = {
 
     "# # # # # #",
@@ -159,8 +159,9 @@ while (1) {     // Main Menu
         starPower = false;
         starStart = 0;
         hitUntil = 0;
+        phase = PLAYING;  //Resets so Luigi doesn't keep walking indefinitely 
         long long phaseTimer = 0; // Tracks time spent in the current phase
-
+        int poleTotal = 0; // Tracks the total coins earned from the pole bonus
         for (int i = 0; i < MAX_MONSTERS; i++) { 
             monsters[i].alive = true; 
             monsters[i].x = (monsters[i].minX + monsters[i].maxX) / 2; 
@@ -312,9 +313,10 @@ while (1) {     // Main Menu
         }
 
         // Pole Bonus! 
-
         if (phase == PLAYING && luigiX == poleX) { 
-            coins += (GROUND_Y - luigiY + 1) * 10; 
+            poleTotal = (GROUND_Y - luigiY + 1) * 10; 
+            coins += poleTotal;
+            saveCoins(coins); 
             jumping = false; 
             phase = SLIDING;
             phaseTimer = currentTime; 
@@ -338,9 +340,11 @@ else if (phase == WALKING) {
                         coins+= 50; 
                         saveCoins(coins); 
                         clear(); 
-                        mvprintw(5, 10, "Congratulations! YOU REACHED THE CASTLE!");
-                        mvprintw(7, 10, "Total coins: %d", coins);
-                        mvprintw(9, 10, "Press any key to return to the main menu.");
+                        mvprintw(5, 10, "Congratulations! YOU REACHED THE CASTLE!"); 
+                        mvprintw(7, 10, "Pole Bonus: %d coins", poleTotal); // Displays the total coins earned from the pole bonus
+                        mvprintw(8, 10, "Castle Bonus: 50 coins"); // Displays the castle bonus
+                        mvprintw(10, 10, "Total coins: %d", coins);
+                        mvprintw(12, 10, "Press any key to return to the main menu.");
                         refresh();
                         timeout(-1); 
                         getch(); 
