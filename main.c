@@ -10,6 +10,19 @@
 #include <stdlib.h>
 #include <stdbool.h>
 #include <time.h>
+// Defines the pits in the level
+#define MAX_PITS 3
+
+typedef struct {
+    int start;
+    int end;
+} Pit;
+
+Pit pits[MAX_PITS] = {
+    {30, 33},
+    {50, 53},
+    {75, 78}
+};
 // Function: Gets current time in milliseconds.
 long long getTimeMs() {
     struct timespec ts; // Stores current time
@@ -58,6 +71,15 @@ void saveShop(bool marioUnlocked, bool marioSelected,
         fclose(file);
     }
 }
+// Function: Checks whether the player is standing over a pit.
+bool isPit(int x) {
+    for (int i = 0; i < MAX_PITS; i++) {
+        if (x >= pits[i].start && x <= pits[i].end) {
+            return true;
+        }
+    }
+    return false;
+}
 // Main Function: Starts Game and Handles Movement
 int main() { 
     int luigiX = 10;    // Stores Horizontal position
@@ -90,7 +112,7 @@ int main() {
     initscr();        // Initializes the ncurses screen
     noecho();        // Prevents typed keys from appearing on the screen
     keypad(stdscr, TRUE); // Enables special keyboard keys such as arrow keys
-    timeout(10000);    // Waits up to 10 seconds for keyboard input
+    timeout(100);    // Waits briefly for keyboard input
 
     while (1) {     // Main Menu
         clear();    // Clears the screen
@@ -101,7 +123,6 @@ int main() {
         mvprintw(7, 10, "2. Coin Store");    // Coin Store option
         mvprintw(8, 10, "3. Quit");    // Quit option
         mvprintw(10, 10, "Select an option:");    // Prompts user
-
         refresh();    // Updates screen
         menuChoice = getch();    // Gets menu selection
 
@@ -131,6 +152,7 @@ int main() {
                 else {
                     mvprintw(8, 10, "2. Permanent Star Power - 1000 Coins");
                 }
+
                 mvprintw(10, 10, "Current Character: %s",
                          marioSelected ? "Mario" : "Luigi");
                 mvprintw(12, 10, "Q. Return to Main Menu");
@@ -217,6 +239,7 @@ int main() {
             boxOpened = false;
             starPower = permanentStarEnabled;
             starStart = 0;
+
             if (marioSelected) {
                 printw("ITS a ME MARIO!\n");
             }
@@ -227,22 +250,40 @@ int main() {
             printw("Coins Held: %d\n", coins); // Displays the saved coin total
             refresh();
             getch();
-
             while (1) {
                 currentTime = getTimeMs(); // Gets current real time
-                if (jumping && currentTime - jumpStart >= 1000) {
+                // Ends Luigi's jump
+                if (jumping && currentTime - jumpStart >= 1500) {
                     jumping = false;    // Ends Luigi's jump
                     luigiY = groundY;   // Returns Luigi to the ground
                 }
+                // Ends star power after five seconds
                 if (starPower && permanentStarEnabled == false &&
                     currentTime - starStart >= 5000) {
                     starPower = false; // Ends star power after five seconds
+                }
+                // Checks if Luigi has fallen into a pit
+                if (jumping == false && isPit(luigiX)) {
+                    clear();
+                    mvprintw(5, 10, "You fell into a pit!");
+                    mvprintw(7, 10, "Press any key to return to the game.");
+                    refresh();
+                    getch();
+
+                    luigiX = 10;
+                    luigiY = groundY;
+                    jumping = false;
                 }
                 clear();
                 getmaxyx(stdscr, maxY, maxX); // Gets current terminal height and width
                 mvprintw(0, 0, "A: Left | D: Right | SPACE: Jump | Q: Menu");    // Displays Movement Instructions
                 mvprintw(1, 0, "Coins: %d", coins); // Displays the player's coin total
-
+                // Draws the ground and leaves spaces for pits
+                for (int x = 0; x < maxX; x++) {
+                    if (isPit(x) == false && groundY + 1 < maxY) {
+                        mvaddch(groundY + 1, x, '#');
+                    }
+                }
                 if (boxOpened == false && boxX < maxX && boxY < maxY) {
                     mvprintw(boxY, boxX, "[?]"); // Displays the unopened reward box
                 }
@@ -271,6 +312,19 @@ int main() {
                     jumpStart = getTimeMs();    // Records the time the jump began
                     luigiY = groundY - 1;   // Moves player up one row
                 }
+                // Checks if Luigi has fallen into a pit
+                if (jumping == false && isPit(luigiX)) {
+                    clear();
+                    mvprintw(5, 10, "You fell into a pit!");
+                    mvprintw(7, 10, "Press any key to return to the game.");
+                    refresh();
+                    getch();
+
+                    luigiX = 10;
+                    luigiY = groundY;
+                    jumping = false;
+                }
+
                 if (boxOpened == false && jumping == true &&
                     luigiX == boxX && luigiY == boxY) {
                     boxOpened = true; // Opens the reward box
@@ -286,6 +340,7 @@ int main() {
                     }
                     refresh(); // Updates the screen with the reward message
                 }
+
                 if (key == 'q' || key == 'Q') {
                     break;    // Exits Game
                 }
