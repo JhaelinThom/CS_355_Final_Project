@@ -56,6 +56,7 @@ void drawGround(int maxX, int maxY);
 void drawMonsters(int maxX, int maxY);
 void drawCastle(int maxX);
 void drawStairsAndPole(void);
+void initColors(void); 
 
 // menu.c
 void drawMainMenu(int coins);

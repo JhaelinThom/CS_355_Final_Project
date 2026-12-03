@@ -42,6 +42,7 @@ int main(void) {
     srand(time(NULL));
 
     initscr();
+    initColors(); 
     noecho();
     keypad(stdscr, TRUE);
     timeout(5000);

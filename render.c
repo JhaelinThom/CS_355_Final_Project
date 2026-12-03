@@ -1,12 +1,20 @@
 #include <ncurses.h>
 #include "game.h"
 
+void initColors(void) { 
+    if (!has_colors()) return; 
+    start_color(); 
+    init_pair(1, COLOR_GREEN, COLOR_GREEN); 
+
+}
 void drawGround(int maxX, int maxY) {
+    attron(COLOR_PAIR(1));
     for (int i = 0; i < maxX; i++) {
         if (!isPit(i) && GROUND_Y < maxY) { 
-            mvaddch(GROUND_Y, i, '#'); 
+            mvaddch(GROUND_Y, i, ' '); 
         }
     }
+    attroff(COLOR_PAIR(1)); 
 }
 
 void drawMonsters(int maxX, int maxY) {
