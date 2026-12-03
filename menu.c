@@ -1,6 +1,8 @@
 #include <ncurses.h>
 #include "game.h"
+ 
 
+// Draws the main menu with the current coin count.
 void drawMainMenu(int coins) {
     clear();
     mvprintw(2, 10, "LUIGI GAME");
@@ -12,6 +14,7 @@ void drawMainMenu(int coins) {
     refresh();
 }
 
+// Displays the coin store screen with a message indicating that the store is coming soon.
 void showCoinStore(void) {
     clear();
     mvprintw(5, 10, "COIN STORE");
@@ -21,6 +24,7 @@ void showCoinStore(void) {
     getch();
 }
 
+// Displays the introductory screen with a message and the current coin count.
 void showIntro(int coins) {
     clear();
     printw("ITS a ME MAR- You mean Luigi.\n\n");
@@ -29,7 +33,7 @@ void showIntro(int coins) {
     refresh();
     getch();
 }
-
+// Displays the win screen with the pole bonus, castle bonus, and total coins.
 void showWinScreen(int poleTotal, int coins) {
     clear();
     mvprintw(5, 10, "Congratulations! YOU REACHED THE CASTLE!");
@@ -42,6 +46,7 @@ void showWinScreen(int poleTotal, int coins) {
     getch();
 }
 
+// Displays the pit screen with a game over message and prompts the player to return to the main menu.
 void showPitScreen(void) { 
     clear(); 
     mvprintw(5, 10, "You fell into a pit! Game Over.");

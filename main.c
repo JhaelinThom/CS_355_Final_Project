@@ -39,13 +39,13 @@ int main(void) {
     
     loadShop(&marioUnlocked, &marioSelected, &permanentStarPurchased, &permanentStarEnabled);
 
-    srand(time(NULL));
+    srand(time(NULL)); // Seed the random number generator
 
-    initscr();
-    initColors(); 
-    noecho();
-    keypad(stdscr, TRUE);
-    timeout(5000);
+    initscr(); // Initialize the ncurses screen
+    initColors();  // Initialize color pairs
+    noecho(); // Don't echo input characters
+    keypad(stdscr, TRUE); // Enable special keys (like arrow keys)
+    timeout(5000); // Set getch() to wait for 5 seconds for input
 
     while (1) {                                   // main menu loop
         drawMainMenu(coins);
@@ -55,13 +55,13 @@ int main(void) {
             break;  // Quit the game
         }
         // Coin Store
-        if (menuChoice == '2') {
+        if (menuChoice == '2') { // Coin Store
             leaveShop = false;
 
-            while (leaveShop == false) {
+            while (leaveShop == false) { // shop loop
                 clear();
 
-                mvprintw(2, 10, "COIN STORE");
+                mvprintw(2, 10, "COIN STORE"); 
                 mvprintw(4, 10, "Coins: %d", coins);
                 // Displays Mario's purchase or selection option
                 if (marioUnlocked) {
@@ -79,7 +79,7 @@ int main(void) {
                 else {
                     mvprintw(8, 10, "2. Permanent Star Power - 1000 Coins");
                 }
-
+                    // Displays the current character and return option
                 mvprintw(10, 10, "Current Character: %s", marioSelected ? "Mario" : "Luigi");
                 mvprintw(12, 10, "Q. Return to Main Menu");
                 mvprintw(14, 10, "Select an option:");
@@ -98,12 +98,12 @@ int main(void) {
                         refresh();
                         getch();
                     }
-                    else if (coins >= 100) {
+                    else if (coins >= 100) { // Unlock Mario
                         coins -= 100;
                         marioUnlocked = true;
                         marioSelected = true;
 
-                        saveCoins(coins);
+                        saveCoins(coins); // Save the updated coin count
                         saveShop(marioUnlocked, marioSelected,
                                  permanentStarPurchased, permanentStarEnabled);
 
@@ -111,7 +111,7 @@ int main(void) {
                         refresh();
                         getch();
                     }
-                    else {
+                    else { // Not enough coins to unlock Mario
                         clear();
                         mvprintw(2, 10, "COIN STORE");
                         mvprintw(4, 10, "Coins: %d", coins);
@@ -126,15 +126,16 @@ int main(void) {
                 if (shopChoice == '2') {
                     if (permanentStarPurchased) {
                         permanentStarEnabled = !permanentStarEnabled;
-
-                        saveShop(marioUnlocked, marioSelected,
+                        // Save the updated shop state
+                        saveShop(marioUnlocked, marioSelected, 
                                  permanentStarPurchased, permanentStarEnabled);
 
-                        mvprintw(16, 10, "Permanent Star Power %s!",
+                        mvprintw(16, 10, "Permanent Star Power %s!", 
                                  permanentStarEnabled ? "enabled" : "disabled");
                         refresh();
                         getch();
-                    }
+                    } 
+                    // Purchase Permanent Star Power
                     else if (coins >= 1000) {
                         coins -= 1000;
                         permanentStarPurchased = true;
@@ -149,7 +150,7 @@ int main(void) {
                         getch();
                     }
                     else {
-                        clear();
+                        clear(); // Not enough coins to purchase Permanent Star Power
                         mvprintw(2, 10, "COIN STORE");
                         mvprintw(4, 10, "Coins: %d", coins);
                         mvprintw(8, 10, "NOT ENOUGH COINS!");
@@ -176,23 +177,23 @@ int main(void) {
             starPower = permanentStarEnabled;
             starStart = 0;
             hitUntil = 0;
-            phase = PLAYING;
-            phaseTimer = 0;
+            phase = PLAYING; // Reset phase to PLAYING
+            phaseTimer = 0; // Reset phase timer
             poleTotal = 0;
             resetMonsters();                   
 
             clear();
 
-            if (marioSelected) {
+            if (marioSelected) { // Display character selection message
                 printw("ITS a ME MARIO!\n");
             }
             else {
                 printw("ITS a ME MAR- You mean Luigi.\n");
             }
 
-            printw("\n");
+            printw("\n"); 
             printw("Press any key to start the game!");
-            printw("\n\n");
+            printw("\n\n"); 
             printw("Coins Held: %d", coins);
 
             refresh();
@@ -203,11 +204,13 @@ int main(void) {
                 currentTime = getTimeMs();
 
                 // Timers
+                // Handle jump and star power duration
                 if (jumping && (currentTime - jumpStart >= 1000 ||
                                 luigiY >= luigiCurrentRow(luigiX))) {
                     jumping = false;
                     luigiY = luigiCurrentRow(luigiX);
                 }
+                // Handle star power duration
                 if (starPower  && permanentStarEnabled == false && currentTime - starStart >= 5000) {
                     starPower = false;
                 }
@@ -216,6 +219,7 @@ int main(void) {
                 // Draw
                 clear();
                 getmaxyx(stdscr, maxY, maxX);
+                // Draw the game elements on the screen
                 mvprintw(0, 0, "A: Left | D: Right | SPACE: Jump | Q: Menu");
                 mvprintw(1, 0, "Coins: %d", coins);
                 if (boxX < maxX && boxY < maxY) {
@@ -224,6 +228,7 @@ int main(void) {
                 if (starPower) {
                     mvprintw(2, 0, "STAR POWER ACTIVE!");
                 }
+                // Draw the ground, monsters, castle, and stairs/pole
                 drawGround(maxX, maxY);
                 drawMonsters(maxX, maxY);
                 drawCastle(maxX);
@@ -236,6 +241,7 @@ int main(void) {
                 if (phase != PLAYING) {
                     key = ERR;
                 }
+                // Handle player movement based on input
                 if (key == 'a' || key == 'A') {
                     if (luigiX > 0 && luigiY <= luigiCurrentRow(luigiX - 1)) {
                         luigiX--;
@@ -246,11 +252,11 @@ int main(void) {
                         luigiX++;
                     }
                 }
-
+                    // Handle jumping and falling
                 if (phase == PLAYING && !jumping) { 
                     luigiY = luigiCurrentRow(luigiX);
                 }
-                
+                // Handle pit detection and reset player position if they fall into a pit
                 if (phase == PLAYING && !jumping && isPit(luigiX)) { 
                     showPitScreen(); 
                     luigiX = 10;
@@ -275,12 +281,14 @@ int main(void) {
                     jumpStart = currentTime;
                     luigiY = luigiCurrentRow(luigiX) - 1;
                 }
-if (!boxOpened && jumping && luigiX >= boxX && luigiX <= boxX + 2 && luigiY <= boxY) {                    boxOpened = true;
-                    if (rand() % 2 == 0) {
+                // Handle reward box opening and rewards 
+                    if (!boxOpened && jumping && luigiX >= boxX && luigiX <= boxX + 2 && luigiY <= boxY) {                    
+                        boxOpened = true;
+                        if (rand() % 2 == 0) { // Randomly give either coins or star power
                         coins += 10;
                         saveCoins(coins);
                         mvprintw(3, 0, "You received 10 gold coins!");
-                    } else {
+                    }   else {
                         starPower = true;
                         starStart = currentTime;
                         mvprintw(3, 0, "You received Star Power!");
@@ -289,7 +297,7 @@ if (!boxOpened && jumping && luigiX >= boxX && luigiX <= boxX + 2 && luigiY <= b
                 }
 
                 // Pole and castle sequence
-                if (phase == PLAYING && luigiX == poleX) {
+                if (phase == PLAYING && luigiX == poleX) { 
                     poleTotal = (FLOOR_ROW - luigiY + 1) * 10;
                     coins += poleTotal;
                     saveCoins(coins);
@@ -297,6 +305,7 @@ if (!boxOpened && jumping && luigiX >= boxX && luigiX <= boxX + 2 && luigiY <= b
                     phase = SLIDING;
                     phaseTimer = currentTime;
                 }
+                // Handle sliding and walking phases after reaching the pole
                 if (phase == SLIDING) {
                     if (currentTime - phaseTimer >= 200) {
                         phaseTimer = currentTime;
@@ -306,11 +315,13 @@ if (!boxOpened && jumping && luigiX >= boxX && luigiX <= boxX + 2 && luigiY <= b
                             phase = WALKING;
                         }
                     }
+                    // Handle player movement during sliding phase
                 } else if (phase == WALKING) {
                     if (currentTime - phaseTimer >= 100) {
                         phaseTimer = currentTime;
                         luigiX++;
                     }
+                    // Check if Luigi has reached the castle and display the win screen
                     if (luigiX >= castleX + 5) {
                         coins += 50;
                         saveCoins(coins);
@@ -318,7 +329,7 @@ if (!boxOpened && jumping && luigiX >= boxX && luigiX <= boxX + 2 && luigiY <= b
                         break;
                     }
                 }
-
+                // Handle quitting the game and returning to the main menu
                 if (key == 'q' || key == 'Q') {
                     break;
                 }

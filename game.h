@@ -2,12 +2,13 @@
 #define GAME_H
 
 #include <stdbool.h>
-
+// Structure to represent an obstacle in the game.
 typedef struct {
     int x;
     int y;
 } Obstacle;
 
+// Structure to represent a monster in the game.
 typedef struct {
     int x;
     int y;
@@ -16,7 +17,7 @@ typedef struct {
     long long lastMove;
     int minX, maxX;
 } Monster;
-
+// Constants for game dimensions and mechanics
 #define GROUND_Y 13
 #define FLOOR_ROW (GROUND_Y - 1)
 #define TICK_MS 50 
@@ -27,6 +28,7 @@ typedef struct {
 #define CASTLE_ROWS 6
 #define CASTLE_COLS 11
 
+// Enum to represent the different phases of the game.
 enum { PLAYING, SLIDING, WALKING };
 
 // Level data (defined in level.c)
@@ -64,7 +66,7 @@ void showCoinStore(void);
 void showIntro(int coins);
 void showWinScreen(int poleTotal, int coins);
 void showPitScreen(void);
-
+// shop.c
 void loadShop(bool *marioUnlocked, bool *marioSelected,
               bool *permanentStarPurchased, bool *permanentStarEnabled);
               
