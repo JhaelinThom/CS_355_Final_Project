@@ -2,9 +2,11 @@
 #include "game.h"
 
 void initColors(void) { 
-    if (!has_colors()) return; 
     start_color(); 
+    use_default_colors(); // Allow transparency
     init_pair(1, COLOR_GREEN, COLOR_GREEN); 
+    init_pair(2, COLOR_WHITE, COLOR_BLUE); 
+    init_pair(3, COLOR_RED, COLOR_RED); 
 
 }
 void drawGround(int maxX, int maxY) {
@@ -26,11 +28,16 @@ void drawMonsters(int maxX, int maxY) {
 }
 
 void drawCastle(int maxX) {
-    if (castleX + CASTLE_COLS <= maxX) {
-        for (int r = 0; r < CASTLE_ROWS; r++) {
-            mvprintw(FLOOR_ROW - (CASTLE_ROWS - 1) + r, castleX, "%s", castle[r]);
+    if (castleX + CASTLE_COLS > maxX) return;
+    attron(COLOR_PAIR(3));
+    for (int r = 0; r < CASTLE_ROWS; r++) {
+        for (int c = 0; c < CASTLE_COLS; c++) {
+            if (castle[r][c] != ' ') {
+                mvaddch(FLOOR_ROW - (CASTLE_ROWS - 1) + r, castleX + c, ' ');
+            }
         }
     }
+    attroff(COLOR_PAIR(3));
 }
 
 void drawStairsAndPole(void) {

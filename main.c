@@ -198,7 +198,7 @@ int main(void) {
             refresh();
             getch();
             timeout(50);                         // game loop ticks every 50 ms
-
+            bkgd(' ' | COLOR_PAIR(2));                 // set background color
             while (1) {                           // game loop starts 
                 currentTime = getTimeMs();
 
@@ -323,7 +323,7 @@ if (!boxOpened && jumping && luigiX >= boxX && luigiX <= boxX + 2 && luigiY <= b
                     break;
                 }
             }                                     // end game loop
-
+            bkgd(' '); 
             timeout(5000);                        // menu waits for input again
         }
     }                                             // end menu loop
